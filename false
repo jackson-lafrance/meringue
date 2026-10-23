@@ -1,0 +1,50 @@
+{
+  "format": "meringue-worker-bundle",
+  "version": 1,
+  "exported_at": "2026-09-02T17:41:57Z",
+  "warnings": [
+    "Harness sessions are machine-local and cannot be resumed directly from a portable worker bundle.",
+    "Prompt and report text can contain user-provided sensitive content; inspect the bundle before transferring it."
+  ],
+  "workers": [
+    {
+      "source_worker_id": "P1-I1-W1",
+      "source_status": "working",
+      "status_reason": "",
+      "title": "Fix it",
+      "harness": "fake",
+      "session_settings": {},
+      "project": {
+        "source_id": "P1",
+        "name": "Repo"
+      },
+      "issue": {
+        "source_id": "P1-I1",
+        "title": "Fix it",
+        "description": ""
+      },
+      "prompts": {
+        "initial": "Go",
+        "pending": [],
+        "last_report": ""
+      },
+      "session": {
+        "resume_available": false,
+        "reason": "Harness sessions are machine-local and cannot be resumed directly from a portable worker bundle."
+      },
+      "workspace": {
+        "branch": "fix-it-cc2b8536",
+        "strategy": "git_worktree",
+        "mode": "isolated"
+      },
+      "lineage": {},
+      "delivery": {
+        "branch": "fix-it-cc2b8536",
+        "pull_requests": [],
+        "candidate_urls": [],
+        "reported_urls": []
+      }
+    }
+  ],
+  "bundle_id": "38d03f4a7a239c19b777122b"
+}

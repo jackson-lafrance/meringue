@@ -1,0 +1,88 @@
+{
+  "format": "meringue-worker-bundle",
+  "version": 1,
+  "exported_at": "2026-09-02T18:11:20Z",
+  "warnings": [
+    "Harness sessions are machine-local and cannot be resumed directly from a portable worker bundle.",
+    "Prompt and report text can contain user-provided sensitive content; inspect the bundle before transferring it."
+  ],
+  "workers": [
+    {
+      "source_worker_id": "P1-I1-W3",
+      "source_status": "working",
+      "status_reason": "",
+      "title": "Fix it",
+      "harness": "fake",
+      "session_settings": {},
+      "project": {
+        "source_id": "P1",
+        "name": "Repo"
+      },
+      "issue": {
+        "source_id": "P1-I1",
+        "title": "Fix it",
+        "description": ""
+      },
+      "prompts": {
+        "initial": "Go",
+        "pending": [],
+        "last_report": ""
+      },
+      "session": {
+        "resume_available": false,
+        "reason": "Harness sessions are machine-local and cannot be resumed directly from a portable worker bundle."
+      },
+      "workspace": {
+        "branch": "fix-it-56744eb6",
+        "strategy": "git_worktree",
+        "mode": "isolated"
+      },
+      "lineage": {},
+      "delivery": {
+        "branch": "fix-it-56744eb6",
+        "pull_requests": [],
+        "candidate_urls": [],
+        "reported_urls": []
+      }
+    },
+    {
+      "source_worker_id": "P1-I1-W2",
+      "source_status": "working",
+      "status_reason": "",
+      "title": "Other",
+      "harness": "fake",
+      "session_settings": {},
+      "project": {
+        "source_id": "P1",
+        "name": "Repo"
+      },
+      "issue": {
+        "source_id": "P1-I1",
+        "title": "Fix it",
+        "description": ""
+      },
+      "prompts": {
+        "initial": "Go 2",
+        "pending": [],
+        "last_report": ""
+      },
+      "session": {
+        "resume_available": false,
+        "reason": "Harness sessions are machine-local and cannot be resumed directly from a portable worker bundle."
+      },
+      "workspace": {
+        "branch": "other-0e11769c",
+        "strategy": "git_worktree",
+        "mode": "isolated"
+      },
+      "lineage": {},
+      "delivery": {
+        "branch": "other-0e11769c",
+        "pull_requests": [],
+        "candidate_urls": [],
+        "reported_urls": []
+      }
+    }
+  ],
+  "bundle_id": "9d885ae5c068494485c393e5"
+}

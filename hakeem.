@@ -1,0 +1,904 @@
+ 1. The missing racing app: Runtime
+
+ What it was
+
+ The app you remember as the “race condition app” appears to be Runtime. The showcase notes call it Runtime, not Race Condition.
+
+ It was a React Native running app that let people race each other while running in different physical locations. This was more than a timer or static fitness dashboard: it combined location tracking, maps, account
+ management, social features, stored run history, and live competition.
+
+ The team demonstrated it at the April 24, 2026 BRIDGE showcase, at the end of a three-week project period.
+
+ What users could do
+
+ The presentation notes describe:
+
+ - Create an account and log in.
+ - See a home screen with total distance and friends’ activities.
+ - Search for users.
+ - Manage friends.
+ - View friends’ profiles and previous runs.
+ - Start a solo run.
+ - Track path, speed, distance, and pace.
+ - See their route drawn on a map.
+ - Create or join a race.
+ - Compare progress with other racers in real time, even across different networks and locations.
+ - View completed paths and race results in their profile.
+ - View a leaderboard ranked, at the time of the demo, by fastest average speed.
+
+ This is a much stronger project to discuss than the earlier answer suggested.
+
+ Architecture and engineering
+
+ The team described two separate data paths.
+
+ ### Persistent application data: GraphQL
+
+ GraphQL handled records such as:
+
+ - Friends.
+ - Races.
+ - Paths.
+ - User searches.
+
+ The search interface queried the backend after the user entered at least two letters.
+
+ ### Live race updates: Firebase
+
+ Firebase handled the live racing data.
+
+ The stated reason was to support fast synchronization during a race. Once a race finished, its results were saved to the application’s database.
+
+ This is an important architectural distinction:
+
+ │ The app used one path for live, frequently changing race progress and another for stored application records.
+
+ I did not verify which Firebase product they used, the main database engine, or the full backend framework.
+
+ ### GPS collection and buffering
+
+ The team described collecting latitude and longitude points into a frontend buffer, then submitting the collected data together rather than continuously sending every location update to the main backend.
+
+ That addresses a real mobile-app problem: location updates can arrive frequently, but sending a separate backend request for every point adds network traffic and processing work.
+
+ ### Route rendering
+
+ The app used React Native Maps and a Polyline to draw the running path.
+
+ A polyline is a connected sequence of line segments. In this case, the recorded GPS points became a visible route on the map.
+
+ ### Distance calculation and noisy GPS data
+
+ The presentation described using Haversine calculations and Kalman filtering.
+
+ These solve different problems:
+
+ - Haversine: calculates distance between latitude/longitude points while accounting for the Earth’s curvature.
+ - Kalman filtering: estimates a smoother signal from noisy measurements.
+
+ The notes loosely describe both as filters, but Haversine is a distance formula, not a noise filter.
+
+ This matters because inaccurate GPS points can make a stationary person appear to move or can inflate recorded distance and speed.
+
+ These were team-level features. I cannot attribute their implementation specifically to Hakeem.
+
+ Hakeem’s identified contribution
+
+ The showcase notes specifically attribute the following to Hakeem:
+
+ ### Signup and login
+
+ He explained his work on the signup and login pages.
+
+ ### Password hashing with bcrypt
+
+ The notes describe use of the Ruby bcrypt gem, with the server storing a password hash rather than the original password.
+
+ A password hash is a one-way representation used to check a password without retaining the readable password itself.
+
+ This is materially different from the prototype authentication limitations identified in Shopiflix. Do not carry Shopiflix’s plaintext-password limitation over to Runtime. They are separate projects.
+
+ However, bcrypt alone does not prove the entire authentication system was secure. Session handling, authorization, password-reset flows, and other controls remain unverified.
+
+ ### Expo SecureStore during development
+
+ Hakeem described using Expo SecureStore to test signup and login before the backend was fully ready.
+
+ SecureStore provides protected local device storage. The notes describe it as a development-stage solution; they do not establish the final session-token design.
+
+ Supported ownership wording:
+
+ │ Contributed signup and login functionality to a team-built React Native running app, using bcrypt-based server-side password hashing and Expo SecureStore during frontend development.
+
+ That is stronger and more accurate than attributing the entire racing system to him.
+
+ Team process and difficulties
+
+ The notes describe a six-person team.
+
+ They encountered several realistic integration problems:
+
+ - Not all six people could productively work on the central racing feature at once.
+ - Some people built interfaces against mock data.
+ - Those interfaces later needed real GraphQL integration.
+ - The team established initial screens and database structure before developing the main race feature.
+ - Debugging GPS-driven behavior was difficult because location data was noisy.
+ - Rebasing caused difficulties.
+ - Keeping task context shared across a larger group was a challenge.
+
+ The project was tested using Expo Go, including on phones. The demonstration used simulated movement and a prerecorded racing video because the team could not conduct a live outdoor race during the presentation.
+
+ Completion and recognition
+
+ Supported:
+
+ - Demonstrated on April 24, 2026.
+ - Part of a three-week BRIDGE project period.
+ - Instructors praised the application’s design and the teams’ work.
+ - The showcase marked the end of the training path.
+
+ Not established:
+
+ - App Store or Play Store release.
+ - Public production deployment.
+ - Number of users.
+ - Formal grade or award.
+ - Hakeem’s PR count or lines changed for this project.
+ - Exact project start date.
+
+ Important attribution boundary: The other application demonstrated at that showcase was a music-composition game. That was the other team’s project; I found no basis to assign its implementation to Hakeem.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 2. What the overall training record actually contains
+
+ The saved audit covered 82 repositories with names associated with Hakeem. It was not an exhaustive search of every team project.
+
+ ┌─────────────────────────────────────────────────────────────────┬───────────────────┐
+ │ Measure                                                         │ Audited result    │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Repositories containing Hakeem-authored PRs                     │ 47                │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Hakeem-authored PRs                                             │ 69                │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Merged                                                          │ 23                │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Open                                                            │ 44                │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Closed without merge                                            │ 2                 │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Additional repositories with teammate-authored team submissions │ 6                 │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Earliest authored PR in that inventory                          │ September 4, 2025 │
+ ├─────────────────────────────────────────────────────────────────┼───────────────────┤
+ │ Latest authored PR in that inventory                            │ March 13, 2026    │
+ └─────────────────────────────────────────────────────────────────┴───────────────────┘
+
+ Runtime sits outside that inventory. Its April showcase is direct evidence that the March endpoint was a search limit, not the end of his training work.
+
+ ### By training stage
+
+ ┌──────────────────────────────────────┬──────────────┬────────┐
+ │ Stage                                │ Authored PRs │ Merged │
+ ├──────────────────────────────────────┼──────────────┼────────┤
+ │ Development fundamentals: TypeScript │ 15           │ 8      │
+ ├──────────────────────────────────────┼──────────────┼────────┤
+ │ Frontend: React, mobile, GraphQL     │ 30           │ 9      │
+ ├──────────────────────────────────────┼──────────────┼────────┤
+ │ Backend: Ruby, Rails, SQL            │ 24           │ 6      │
+ └──────────────────────────────────────┴──────────────┴────────┘
+
+ These are submission counts, not counts of independent finished products.
+
+ Many coursework submissions remain open because they were used for review or assessment. An open PR does not automatically mean the assignment was abandoned.
+
+ ### Lines changed
+
+ After excluding dependency/build files and removing exact duplicate diffs, the audit counted:
+
+ - 17,366 additions.
+ - 1,825 deletions.
+ - 19,191 total line changes.
+ - 5,135 line changes in merged PRs.
+
+ These include code, tests, documentation, configuration, data, and scaffolding. They are not a measure of original code written or engineering productivity.
+
+ The raw total exceeded three million added lines because some submissions included vendored dependencies. That raw figure should not appear on a resume.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 3. Shopiflix — full-stack mobile capstone
+
+ Date: December 2025.
+ Team: Hakeem, Ebaad, and Ann.
+
+ Product
+
+ A streaming-style media catalog and watchlist prototype.
+
+ Users could browse movies and series, search, inspect title details and episodes, select or create an account, and manage watchlist items.
+
+ It also included age-based profiles and a recommendation popup.
+
+ There is no verified video-streaming implementation, so “media catalog” is safer than “streaming platform.”
+
+ Stack and architecture
+
+ The earlier source inspection identified:
+
+ - React Native.
+ - Expo and Expo Router.
+ - TypeScript.
+ - React hooks and Context.
+ - Apollo Client.
+ - Node.js and Express.
+ - Apollo Server and GraphQL.
+ - JSON-file persistence.
+ - React Native styling.
+
+ The client separated screens, reusable components, GraphQL operations, hooks, and typed models.
+
+ The backend represented movies, series, episodes, users, and watchlist items. GraphQL resolvers connected related records and mutations changed stored application data.
+
+ Hakeem’s work
+
+ The audit identifies eight authored PRs, seven merged.
+
+ ### Login/signup interfaces
+
+ Created the views and helped connect the registration experience.
+
+ ### Password input and validation
+
+ Added password fields, confirmation, requirement feedback, and form extraction.
+
+ ### Birthday and age-based profiles
+
+ Added birthday input and child/adult profile behavior, including profile-aware queries.
+
+ ### Registration extension
+
+ Extended an existing registration mutation with birthday/profile data and updated the client integration.
+
+ That distinction matters: he did not independently create the entire authentication backend.
+
+ ### Recommendation popup
+
+ Added a timed random suggestion popup and navigation to a title’s details.
+
+ The implementation did not support a claim of AI recommendations or personalization. The previously inspected reset function was empty, so “inactivity-aware recommendations” also overstates it.
+
+ ### Content and styling
+
+ Added course-themed series data and contributed visual changes.
+
+ A larger theme/card-animation/layout PR remained open in the audit. Do not describe all of that styling work as merged.
+
+ Contribution size
+
+ The audit counted:
+
+ - All eight PRs: 3,490 additions / 526 deletions after exclusions.
+ - Seven merged PRs: 2,670 additions / 414 deletions.
+
+ These are contribution-size figures, not application size.
+
+ Limits
+
+ The earlier code inspection found prototype authentication limitations and JSON storage rather than a production database.
+
+ The strongest story is:
+
+ │ Working across a typed mobile client and GraphQL backend to implement registration, profile behavior, form validation, and integrated user-facing features.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 4. Web stopwatch → mobile stopwatch
+
+ This was a substantial project progression that the first answer barely covered.
+
+ Web stopwatch
+
+ Initial submission: November 17, 2025.
+ Initial PR merged: November 24, 2025.
+
+ ### Features
+
+ - Hours, minutes, seconds, and milliseconds display.
+ - Start, pause/resume, and reset.
+ - Lap capture.
+ - A five-second stopping challenge.
+ - Celebration animation when the challenge succeeds.
+
+ ### Engineering
+
+ The PR describes separate display, control, and lap components.
+
+ It used:
+
+ - React state for values that must update the interface.
+ - References for timer values that should persist without causing an extra render.
+ - Intervals for display updates.
+ - Date-based elapsed-time calculations.
+ - Interval cleanup.
+ - Formatting logic to convert milliseconds into readable time units.
+
+ The distinction between state and references is a useful interview topic: not every changing value needs to trigger a component render.
+
+ Refactoring extension
+
+ Submitted: November 24, 2025.
+ Status in the audit: Open.
+
+ This follow-up:
+
+ - Extracted lap management into a custom hook.
+ - Used Context to provide lap state to components.
+ - Added a color-changing hook.
+ - Moved time formatting/parsing into utilities.
+ - Made the challenge target configurable.
+ - Disabled the stop control when the timer was not running.
+ - Added smoother color transitions.
+
+ The two web PRs totalled 942 additions / 104 deletions after exclusions.
+
+ Mobile version
+
+ Submitted: December 1, 2025.
+ Stack: React Native and Expo.
+ Status in the audit: Open.
+
+ ### What changed for mobile
+
+ - Replaced browser elements with native components.
+ - Replaced CSS classes with React Native styles.
+ - Used FlatList for lap rendering.
+ - Added Expo haptic feedback.
+ - Used a native modal for challenge completion.
+ - Adjusted touch targets and spacing.
+
+ The PR describes preserving the original stopwatch logic and component structure while changing the platform-specific interface.
+
+ That makes this a useful cross-platform adaptation story, not merely two unrelated small projects.
+
+ ### AI disclosure
+
+ The submission says AI helped explain and convert web/mobile syntax. The original web PR also disclosed AI help with the celebration animation.
+
+ That does not invalidate the project, but it should not be described as entirely unaided implementation.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 5. Weather CLI capstone
+
+ Dates: October 6–10, 2025.
+ Team: Hakeem, Jackson, and Dasha.
+
+ Product
+
+ A terminal application that could:
+
+ - Look up current weather.
+ - Show forecasts.
+ - Compare cities.
+ - Change measurement units.
+ - Save settings/data.
+
+ Stack and architecture
+
+ The earlier inspection identified:
+
+ - TypeScript.
+ - WeatherAPI integration.
+ - JSON persistence.
+ - Separate model, API, and interface layers.
+ - Jest tests.
+
+ This separation keeps external API access apart from the objects representing weather/cities and the terminal interaction.
+
+ Hakeem’s identified work
+
+ The audit found two authored PRs among 21 team PRs:
+
+ 1. An earlier City-class submission, closed without merge.
+ 2. A merged change adding City constructor/setter validation and output changes.
+
+ The merged PR explicitly discusses validating temperature values within a chosen range.
+
+ The engineering point is validating data where it enters or changes an object, instead of assuming every caller supplies valid values.
+
+ Testing limits
+
+ The project README previously reported 100 tests across five suites.
+
+ That is a team-level, author-reported figure. I did not run the suite or establish how many tests Hakeem wrote.
+
+ Do not assign the full application or the entire test suite to him.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 6. Ruby Wordle
+
+ Dates: January 19–23, 2026.
+ Team: Hakeem and Soonwoo.
+
+ Product
+
+ A terminal word-guessing game with a board, user input, instructions, and word selection.
+
+ Hakeem’s contributions
+
+ He authored three of seven team PRs:
+
+ ### Merged: menu and instructions
+
+ Implemented the initial user-facing game setup.
+
+ ### Merged: board and input
+
+ Added board/input work for the main game flow.
+
+ ### Open: difficulty and timer extension
+
+ Proposed:
+
+ - Easy, Medium, Hard, and Boss difficulty.
+ - Different word lengths.
+ - Different guess limits.
+ - Optional timed play.
+ - Word-selection changes to support varying lengths.
+ - A separate timer implementation.
+
+ The extension’s description mentions a five-minute countdown. The earlier patch audit described additional difficulty-related behavior. Since I did not run that branch, I would keep the claim at “proposed
+ difficulty and timed-play extensions”, rather than asserting complete behavior.
+
+ Total audited changes: 485 additions / 35 deletions.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 7. GraphQL movie browser
+
+ Submitted: December 8, 2025.
+ Status: Open coursework PR.
+
+ Product
+
+ A mobile film browser where users could:
+
+ - Browse a movie list.
+ - Open a movie detail screen.
+ - View release year, genre, director, cast, and reviews.
+
+ Stack
+
+ - React Native.
+ - Expo Router.
+ - Apollo Client.
+ - GraphQL.
+
+ Engineering
+
+ The submission describes:
+
+ - A list component with loading and error states.
+ - Dynamic routes for individual films.
+ - Query variables to request the selected movie.
+ - Conditional query execution.
+ - Separate film-card, film-list, cast, and review components.
+ - A horizontally scrolling cast list.
+
+ This demonstrates API-driven navigation and asynchronous UI states: the interface needs to handle waiting, failure, and valid data, not just render a static response.
+
+ The audit counted 589 additions / 12 deletions, excluding dependency files.
+
+ The submission disclosed AI help generating initial styles. Backend ownership was not established.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 8. React timeline / Taylorgram
+
+ Dates: November–December 2025.
+
+ Initial version
+
+ A React feed themed around DC heroes, with:
+
+ - Reusable post components.
+ - Typed post data.
+ - A structured feed interface.
+
+ The initial PR merged.
+
+ Extensions
+
+ Later submissions added:
+
+ - Likes.
+ - New post creation.
+ - Post state.
+ - React Context.
+
+ The first project and its extension totalled 803 additions / 58 deletions. A second related submission added 555 additions / 3 deletions.
+
+ These are iterations of a related application, not three independently designed products.
+
+ The main learning progression was from displaying data to managing interactions and shared state.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 9. Hacker News clone — explicitly tutorial-based
+
+ Submitted: December 8, 2025.
+ Status: Open.
+
+ Stack
+
+ - React.
+ - Apollo.
+ - GraphQL.
+ - Prisma-backed server work.
+
+ Features covered by the submission
+
+ - Link listing.
+ - Login.
+ - Voting.
+ - Search.
+ - Pagination.
+ - Subscriptions.
+
+ Subscriptions are relevant because they introduce updates pushed from the server rather than only client-initiated requests.
+
+ Attribution limit
+
+ This followed the HowToGraphQL tutorial.
+
+ It supports a claim of practical exposure to GraphQL application patterns, but not a claim that he independently designed the full system.
+
+ Filtered contribution size: 1,565 additions / 1 deletion.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 10. More frontend and mobile projects
+
+ These are worth including in a broad background document, even if they do not each deserve a resume entry.
+
+ ┌───────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────┐
+ │ Project                   │ What was built                                                                                 │ Team/status/date context                                                              │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ React trivia game         │ Multiple-choice questions, earnings, three lives, cash-out, question progression, and distinct │ Paired with Dasha; November 7, 2025 submission; open.                                 │
+ │                           │ active/game-over/cashed-out states.                                                            │                                                                                       │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Grocery-list and coupon   │ Combined duplicate items, calculated totals, applied percentage and fixed-amount coupons, and  │ Paired with Vickie; October 31, 2025 submission; open.                                │
+ │ app                       │ displayed savings.                                                                             │                                                                                       │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Wikipedia search, web     │ A paired Wikipedia search application.                                                         │ Paired with Sophie; teammate authored the merged submission. Exact personal code      │
+ │                           │                                                                                                │ share not established.                                                                │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Wikipedia search, mobile  │ React Native search with formatted results and explicit state types.                           │ Paired with Bobby; November 27, 2025 submission; open.                                │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Animation festival        │ React/CSS animation work including a spinning cube, transitions, gradients, and show/hide      │ Paired with Selsabeel; November 20, 2025 submission; open.                            │
+ │                           │ components.                                                                                    │                                                                                       │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Personal portfolio        │ React/TypeScript site divided into header, education, work, and extracurricular components.    │ November 4, 2025 submission; open.                                                    │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Reference storefront      │ HTML/CSS layout, image positioning, and responsive behavior based on a supplied design.        │ October 28, 2025 submission; open.                                                    │
+ │ recreation                │                                                                                                │                                                                                       │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Chessboard exercises      │ Board layout, starting positions, and piece rendering with HTML/CSS Grid/TypeScript.           │ October and November submissions. Not evidence of a complete chess rules engine or    │
+ │                           │                                                                                                │ multiplayer game.                                                                     │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ React hooks exercises     │ State, effects, custom hooks, timers, and API requests.                                        │ Several submissions; three PRs had the exact same base/head diff and must not be      │
+ │                           │                                                                                                │ counted as three separate implementations.                                            │
+ ├───────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────┤
+ │ Cerebro team exercise     │ A recorded team submission with Sophie and Ebaad.                                              │ Teammate-authored PR. The audit does not provide enough implementation detail to      │
+ │                           │                                                                                                │ describe features safely.                                                             │
+ └───────────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────┘
+
+ Expo StickerSmash tutorial
+
+ Submitted: December 1, 2025.
+
+ The tutorial project included:
+
+ - Image selection.
+ - Emoji stickers.
+ - Gesture interactions.
+ - Tab navigation.
+ - Image export.
+
+ This is meaningful mobile-platform exposure, particularly for media access and gestures, but it must remain labelled tutorial-based.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 11. Ruby applications beyond Wordle
+
+ Bubble-tea ordering application
+
+ Submitted: January 16, 2026.
+ Status: Open.
+
+ ### Features
+
+ - Drink selection.
+ - Toppings.
+ - Sugar and ice options.
+ - Order confirmation.
+ - Price calculation/display.
+ - Input validation.
+ - Tests.
+
+ ### Engineering
+
+ The PR discusses:
+
+ - Shared menu data versus individual order data.
+ - Instance methods versus class methods.
+ - Nested menu/confirmation loops.
+ - Early returns for accepting or rejecting an order.
+ - Type checks for invalid input.
+ - Money formatting.
+
+ Its suggested next step was to extract repeated menu-selection loops into a reusable method. That is a proposed refactor, not something to count as already implemented.
+
+ Audited size: 354 additions / 3 deletions.
+
+ Treasure-tracker terminal game
+
+ Submitted: January 12, 2026.
+ Status: Open.
+
+ The audit identifies:
+
+ - Movement between rooms.
+ - Searching rooms.
+ - Tracking previously visited/searched rooms.
+ - Colored terminal output.
+ - An end-of-game summary.
+
+ This is useful evidence of managing application state across repeated user actions.
+
+ Hangman
+
+ Submitted: January 8, 2026.
+ Team: Hakeem and Soonwoo.
+ Status: Open.
+
+ The audit identified paired Ruby Hangman work.
+
+ Its raw diff was very large because it included dependencies and dictionary material. The retained contribution was only 57 additions / 5 deletions.
+
+ Do not turn the raw file count into a large-project claim.
+
+ Movie-theatre exercise
+
+ Submitted: January 15, 2026.
+ Team: Hakeem and Soonwoo.
+ Status: Open.
+
+ The PR reported milestone one complete and AI-assisted work on milestone two.
+
+ The audit supports a Ruby movie/theatre exercise, but not enough detail to claim a complete booking platform.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 12. Rails and database work
+
+ The earlier answer substantially underrepresented this part of the training path.
+
+ Paired Rails debugging
+
+ Date: January 29, 2026.
+ Partner: Jackson.
+
+ The audit records:
+
+ - Three merged fixes.
+ - One open follow-up.
+ - Work involving controllers, routes, and tests.
+
+ This is debugging experience rather than a large feature project. The small diff size does not make it unimportant: a one-line correction can require understanding a full request path.
+
+ Controllers and views
+
+ Submitted: January 30, 2026.
+
+ Built Rails routes, controllers, and ERB pages for:
+
+ - Users.
+ - Products.
+ - Company information.
+
+ This demonstrates the basic web request flow:
+
+ │ Route selection → controller action → rendered page.
+
+ SQL CRUD exercises
+
+ Submitted: February 6, 2026.
+
+ Two submissions covered create, read, update, and delete operations across three query files.
+
+ The audit counted 373 added lines of retained changes.
+
+ This is database-query practice, not evidence of operating a production database.
+
+ Models and migrations
+
+ Submitted: February 25, 2026.
+
+ The audit identifies:
+
+ - Creating tables.
+ - Quantity and SKU fields.
+ - Reversible type changes.
+ - Renaming a column.
+
+ A migration records how the database structure changes over time. Reversibility matters because development and deployment workflows may need to undo a change.
+
+ ActiveRecord and validations
+
+ Submitted: February 26, 2026.
+
+ Work included:
+
+ - User models.
+ - Queries.
+ - Validations.
+ - Seed data.
+ - Fixtures.
+ - Tests.
+
+ This submission had nearly three million raw added lines because Ruby dependencies were committed. After exclusions, the retained change was 183 additions / 43 deletions.
+
+ Rails associations
+
+ Submitted: March 5, 2026.
+
+ Worked with:
+
+ - Shop, product, and user models.
+ - One-to-many relationships.
+ - Many-to-many relationships.
+ - Validations.
+ - Fixtures and tests.
+
+ This is the part of Rails that connects object relationships to database relationships—for example, one shop having many products.
+
+ Baseball statistics
+
+ Submitted: February 27, 2026.
+ Partner: Soonwoo.
+
+ Paired work on a Rails statistics controller and view using association loading.
+
+ Pokémon query challenge
+
+ Submitted: March 5, 2026.
+ Partner: Sophie.
+
+ Covered:
+
+ - SQL/ActiveRecord joins.
+ - Filtering by statistics.
+ - Grouping.
+ - Aggregate queries.
+
+ Joins combine related records; aggregates calculate results across sets of records.
+
+ Database detective exercise
+
+ Partner: Ann.
+
+ A paired database exercise exists, but Ann authored the visible submission. The audit did not establish Hakeem’s individual code share.
+
+ Painting catalog
+
+ Submitted: March 13, 2026.
+ Partner: Ebaad.
+
+ The audit identifies Rails changes for:
+
+ - Colors.
+ - Episodes.
+ - Paintings.
+ - Tags.
+ - Controllers.
+ - Views.
+ - Routes.
+ - Tests.
+
+ Retained changes totalled 480 additions / 3 deletions.
+
+ This is a more substantial Rails application exercise than a single query worksheet, although it still builds on coursework scaffolding.
+
+ Access gaps
+
+ Two relevant areas remain unverified because repository reads were blocked by organization SSO:
+
+ - His Rails store project.
+ - His RESTful-actions practice.
+
+ Their existence is not enough to establish implemented features or completion.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 13. Development-fundamentals work
+
+ These are useful background for understanding the breadth of the training, but most should be grouped rather than listed as separate resume projects.
+
+ ┌──────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │ Exercise                         │ Supported work                                                                                                    │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Coin/change calculator           │ Coin calculations, rounding to five cents, coin descriptions, and a currency-conversion extension with tests.     │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Object-oriented TypeScript       │ Constructors, getters/setters, validation, encapsulation, and inheritance.                                        │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Object-oriented Ruby             │ Similar object-modeling work in Ruby; one merged submission and an open extension.                                │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Shared penny-jar shop simulation │ Random purchases and a shared penny jar; the submission describes paired work with an instructor.                 │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Little Free Library              │ Team exercise with Moses and Ann; Ann authored the visible submission. Individual implementation not established. │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Space-game exercise              │ Team exercise with Ebaad and Soonwoo; Ebaad authored the submission. Detailed personal ownership not established. │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Fibonacci pairing                │ Paired exercise with Jackson; Jackson authored the submission.                                                    │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Cassette-player exercise         │ TypeScript exercise submitted during the early fundamentals stage.                                                │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ ASCII art                        │ Loops, boundaries, string repetition, and input handling.                                                         │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Textogram                        │ String operations, splitting/repetition, and object key/value access.                                             │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Fundamentals corrections         │ Variables, operators, conditionals, loops, and test-driven corrections.                                           │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Code-review workshop             │ A submission changing integer-related code; description too sparse to characterize the feedback in detail.        │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ PR workflow workshop             │ Branching and pull-request practice through a small lyrics-game change.                                           │
+ ├──────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ Ruby exercises                   │ Language basics, blocks, classes, accessors, and exercise tests.                                                  │
+ └──────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ A repository containing only its initial template commit should not be counted as a completed project. The audit identified several such repositories and kept them separate.
+
+ ────────────────────────────────────────────────────────────────────────────────
+
+ 14. The stronger overall story
+
+ His training was not just “Shopiflix, a weather app, and Wordle.”
+
+ The record shows a progression through:
+
+ 1. TypeScript fundamentals and object modeling.
+ 2. Team CLI development and external API integration.
+ 3. HTML/CSS and React component development.
+ 4. State, hooks, Context, timers, and interactive application flows.
+ 5. React Native and mobile-specific interaction patterns.
+ 6. GraphQL clients and full-stack integration.
+ 7. Ruby application development.
+ 8. SQL, Rails, models, validations, migrations, associations, and tests.
+ 9. A larger team mobile project involving live race synchronization, GPS data, and authentication.
+
+ Strongest projects to discuss
+
+ For a frontend/mobile application, the strongest set is:
+
+ - Runtime: larger team application, real-time behavior, mobile location data, and identifiable authentication work.
+ - Shopiflix: concrete client/server contributions and seven merged PRs.
+ - Web-to-mobile stopwatch: clearer individual ownership and a strong explanation of state, timing, reusable hooks, and platform adaptation.
+
+ The weather CLI remains useful for API integration, validation, testing context, and teamwork. Wordle is useful for Ruby and interactive state management.
+
+ Corrected timeline
+
+ The evidence supports:
+
+ - Training submissions beginning in September 2025.
+ - Frontend/mobile capstone work in December 2025.
+ - Ruby/Rails/database work in January–March 2026.
+ - BRIDGE project showcase and training-path conclusion on April 24, 2026.
+ - Production-team contributions appearing afterward in the records already examined.
+
+ The original claim that he completed the training path before August 2025 was not supported. The April 2026 showcase fills a major gap in that timeline.
+
+
