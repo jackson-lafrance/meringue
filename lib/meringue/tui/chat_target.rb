@@ -93,6 +93,14 @@ module Meringue
         end
       end
 
+      def session_label(model:, thinking:)
+        name = Harness::ModelReference.bare_id(model)
+        level = thinking.to_s.strip
+        return nil if name.empty? && level.empty?
+
+        "#{name.empty? ? "unknown" : name} · #{level.empty? ? "unknown" : level}"
+      end
+
       # Border color for the composer box. nil means "keep the pane default",
       # which is what makes the untargeted states visually distinct.
       #

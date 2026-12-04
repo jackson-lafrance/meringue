@@ -289,6 +289,18 @@ module Meringue
           ChatTarget.title_style(state)
         end
 
+        def composer_session_label(state)
+          return if ChatTarget.slash_prompt?(state)
+
+          # Each dashboard prompt starts a fresh head. AgentTree selection is only routing context.
+          defaults = state.dig("metadata", "agent_session_defaults") || {}
+          head = defaults.dig("roles", "head") || {}
+          ChatTarget.session_label(
+            model: present_status_value(head["model"]) || defaults["model"],
+            thinking: present_status_value(head["thinking_level"]) || defaults["thinking_level"]
+          )
+        end
+
         def composer_lines(state, width: nil)
           chat = chat_state(state)
           input_buffer = chat.fetch("input_buffer", "").to_s

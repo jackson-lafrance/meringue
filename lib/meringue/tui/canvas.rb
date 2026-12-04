@@ -49,7 +49,7 @@ module Meringue
         end
       end
 
-      def draw_box(x, y, box_width, box_height, title: nil, style: Style::BORDER, title_style: Style::PANEL_TITLE)
+      def draw_box(x, y, box_width, box_height, title: nil, right_title: nil, style: Style::BORDER, title_style: Style::PANEL_TITLE)
         left = x.to_i
         top = y.to_i
         box_width = box_width.to_i
@@ -72,7 +72,7 @@ module Meringue
           write(right, row, "│", style: style) if box_width > 1
         end
 
-        draw_title(left, top, box_width, title, title_style) if title
+        draw_titles(left, top, box_width, title, title_style, right_title) if title || right_title
       end
 
       def render(color: true)
@@ -138,12 +138,20 @@ module Meringue
         "#{left}#{"─" * (box_width - 2)}#{right}"
       end
 
-      def draw_title(left, top, box_width, title, title_style)
-        title_text = " #{sanitize(title)} "
+      def draw_titles(left, top, box_width, title, title_style, right_title)
         available_width = box_width - 4
         return if available_width <= 0
 
-        write(left + 2, top, title_text, max_width: available_width, style: title_style)
+        title_text = title ? " #{sanitize(title)} " : ""
+        write(left + 2, top, title_text, max_width: available_width, style: title_style) if title
+        return unless right_title
+
+        right_text = " #{sanitize(right_title)} "
+        right_width = DisplayWidth.width(right_text)
+        # Give the left title priority and leave a border cell between the labels.
+        return if DisplayWidth.width(title_text) + right_width >= available_width
+
+        write(left + box_width - 2 - right_width, top, right_text, max_width: right_width, style: Style::MUTED)
       end
 
       def render_row(row, styles, color:)
