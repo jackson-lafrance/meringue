@@ -136,7 +136,8 @@ module Meringue
           # The composer is tinted with the selected chat target's own color, so
           # the box the user types into matches the AgentTree row it prompts.
           border_style: composer_border_style(state, active: composer_active),
-          title_style: composer_title_style(state)
+          title_style: composer_title_style(state),
+          right_title: chat_pane.composer_session_label(state)
         )
         bottom_left, bottom_right = dashboard_status_bar_lines(state)
         draw_hint_line(
@@ -173,7 +174,8 @@ module Meringue
             "chat",
             agent_workspace_pane.composer_lines(state, width: geometry.fetch(:content_width)),
             active: true,
-            overflow: :tail
+            overflow: :tail,
+            right_title: agent_workspace_pane.composer_session_label(state)
           )
         else
           active = scroll_pane_active?(state, "chat")
@@ -190,7 +192,8 @@ module Meringue
             overflow: :tail,
             scroll_offset: composer_viewport_offset(state, geometry.fetch(:metrics), composer_lines),
             border_style: composer_border_style(state, active: active),
-            title_style: composer_title_style(state)
+            title_style: composer_title_style(state),
+            right_title: chat_pane.composer_session_label(state)
           )
         end
 

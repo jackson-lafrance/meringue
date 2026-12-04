@@ -234,7 +234,8 @@ module Meringue
             "chat",
             agent_workspace_pane.composer_lines(state, width: composer_content_width),
             active: true,
-            overflow: :tail
+            overflow: :tail,
+            right_title: agent_workspace_pane.composer_session_label(state)
           )
         end
 
@@ -583,9 +584,9 @@ module Meringue
       end
 
       def draw_pane(canvas, x, y, width, height, title, lines, active: false, overflow: :head, scroll_offset: 0,
-                    selection: nil, border_style: nil, title_style: nil)
+                    selection: nil, border_style: nil, title_style: nil, right_title: nil)
         border_style ||= active ? Style::BORDER_ACTIVE : Style::BORDER
-        canvas.draw_box(x, y, width, height, title: title, style: border_style, title_style: title_style || Style::PANEL_TITLE)
+        canvas.draw_box(x, y, width, height, title: title, right_title: right_title, style: border_style, title_style: title_style || Style::PANEL_TITLE)
         content_width = width - 4
         content_height = height - 2
         return if content_width <= 0 || content_height <= 0

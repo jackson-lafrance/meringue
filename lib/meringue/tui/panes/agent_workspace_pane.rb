@@ -130,6 +130,13 @@ module Meringue
 
 
 
+        def composer_session_label(state)
+          return if WorkspaceCommands.slash_prompt?(workspace_state(state).fetch("input_buffer", ""))
+
+          settings = workspace_agent(state)&.fetch("session_settings", nil) || {}
+          ChatTarget.session_label(model: settings.dig("model", "reference"), thinking: settings["thinking_level"])
+        end
+
         def composer_lines(state, width: nil)
           workspace = workspace_state(state)
           input = workspace.fetch("input_buffer", "").to_s
