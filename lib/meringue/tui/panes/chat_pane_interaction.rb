@@ -231,10 +231,11 @@ module Meringue
           [[OpenPullRequests.summary_label(state), total.positive? ? Style::ACCENT_BOLD : Style::MUTED]]
         end
 
-        def log_lines_cache_key(state, width)
+        def log_lines_cache_key(state, width, gap)
           chat = chat_state(state)
           [
             width,
+            gap,
             log_records_cache_key(state.fetch("logs", [])),
             log_agents_cache_key(state.fetch("agents", [])),
             message_records_cache_key(chat.fetch("messages", [])),

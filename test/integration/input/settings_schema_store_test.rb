@@ -24,6 +24,43 @@ class InputSettingsSchemaStoreTest < Minitest::Test
     end
   end
 
+  def test_dashboard_density_defaults_when_missing_or_unrecognized
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "config.toml")
+      assert_equal "cozy", Meringue::Config.load(path: path).ui_density
+
+      File.write(path, "[tui]\ncolorscheme = 'meringue'\n")
+      config = Meringue::Config.load(path: path)
+      assert_equal "cozy", config.setting("appearance.density")
+      assert_equal "cozy", config.ui_density
+
+      File.write(path, "[tui]\ndensity = 'unknown'\n")
+      assert_equal "cozy", Meringue::Config.load(path: path).ui_density
+    end
+  end
+
+  def test_all_dashboard_density_presets_round_trip_as_live_settings
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "config.toml")
+      store = Meringue::Config::Store.new(path: path)
+      %w[compact cozy comfortable].each do |preset|
+        result = store.save(base_fingerprint: store.fingerprint, changes: { "appearance.density" => preset.upcase })
+        assert_equal ["appearance.density"], result.fetch("live_applied")
+        assert_empty result.fetch("restart_required")
+
+        config = Meringue::Config.load(path: path)
+        assert_equal preset, config.value("tui", "density")
+        assert_equal preset, config.ui_density
+      end
+
+      error = assert_raises(Meringue::Config::ValidationError) do
+        store.save(base_fingerprint: store.fingerprint, changes: { "appearance.density" => "unknown" })
+      end
+      assert_equal "must be one of: compact, cozy, comfortable", error.field_errors.fetch("appearance.density")
+      assert_equal "comfortable", Meringue::Config.load(path: path).ui_density
+    end
+  end
+
   def test_preferred_editor_has_curated_presets_and_is_on_first_setup_page
     definition = Meringue::Config::Schema.fetch("workspace.editor")
 

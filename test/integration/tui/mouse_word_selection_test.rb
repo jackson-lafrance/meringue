@@ -369,7 +369,8 @@ class TuiMouseWordSelectionTest < Minitest::Test
     lines = @layout.logs_text_lines(state, width: WIDTH, height: HEIGHT)
     visible = visible_text_line_indexes(state, lines)
     anchor_line = visible.last
-    edge_line = visible.first
+    # The first visible row can be a density spacer; it is still the drag edge.
+    edge_line = @layout.logs_visible_window(state, width: WIDTH, height: HEIGHT).fetch("start_index")
     anchor = logs_click_position(state, anchor_line, [lines.fetch(anchor_line).length, 4].min)
     top_edge = logs_click_position(state, edge_line, 0)
 

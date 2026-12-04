@@ -192,13 +192,39 @@ class TuiSettingsOverlayTest < Minitest::Test
     assert_equal "Appearance", @app.send(:settings_category)
     assert_equal "appearance.theme", @app.send(:selected_settings_row).fetch("id")
 
-    send_key(DOWN) # animation checkbox
+    2.times { send_key(DOWN) } # animation checkbox
     before = @app.send(:selected_settings_row).fetch("value")
     send_key(RIGHT)
     send_key(LEFT)
     assert_equal "Appearance", @app.send(:settings_category)
     assert_equal "appearance.animations", @app.send(:selected_settings_row).fetch("id")
     assert_equal before, @app.send(:selected_settings_row).fetch("value")
+  end
+
+  def test_density_applies_to_the_existing_dashboard_after_settings_save
+    @state["logs"] = [log_record("L1"), log_record("L2")]
+    before = @layout.logs_text_lines(compose, width: 100, height: 30)
+    assert_equal 1, before.count(&:empty?), "Cozy is active before editing"
+
+    @app.send(:open_settings, @state)
+    send_key(TAB)
+    send_key(DOWN)
+    assert_equal "appearance.density", @app.send(:selected_settings_row).fetch("id")
+    send_key(RIGHT)
+    send_key(CTRL_S)
+    command = Meringue::Input::SlashCommandParser.new.parse(@submitted.pop)
+    assert_equal({ "appearance.density" => "comfortable" }, command.payload.fetch("changes"))
+
+    # Simulate the accepted reply after the kernel's config store writes the file.
+    assert_nil Meringue::Config.load(path: @config_path).value("tui", "density")
+    Meringue::Config::Store.new(path: @config_path).save(
+      base_fingerprint: command.payload.fetch("base_fingerprint"), changes: command.payload.fetch("changes")
+    )
+    @app.send(:apply_configuration_command_results, [{ "command_type" => "SaveConfiguration", "status" => "accepted" }])
+
+    after = @layout.logs_text_lines(compose, width: 100, height: 30)
+    assert_equal 2, after.count(&:empty?), "Comfortable is active without a restart"
+    assert_equal before.reject(&:empty?), after.reject(&:empty?)
   end
 
   def test_theme_preview_is_restored_after_confirmed_discard

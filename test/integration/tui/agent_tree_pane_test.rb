@@ -13,11 +13,11 @@ class TuiAgentTreePaneTest < Minitest::Test
     @pane = Pane.new
   end
 
-  def test_empty_state_renders_a_single_placeholder_row
+  def test_empty_state_renders_nonclickable_placeholder_rows
     lines = @pane.lines(composed_state(empty_state), width: 34)
 
     assert_equal ["No agents yet.", "Describe a goal in the chat below."], plain_lines(lines)
-    assert_equal [nil], @pane.line_item_ids(composed_state(empty_state), width: 34)
+    assert_equal [nil, nil], @pane.line_item_ids(composed_state(empty_state), width: 34)
   end
 
   # Every row reads as status, id, title; harness glyphs are intentionally not

@@ -11,7 +11,7 @@ One schema (`Meringue::Config::Schema`) owns the supported paths, compatibility 
 Categories:
 
 1. **Agent defaults** — separate future head/worker harness, model, and harness-translated thinking defaults.
-2. **Appearance** — theme and animation.
+2. **Appearance** — theme, dashboard density, and animation.
 3. **Experiments** — registry-backed opt-in product capabilities.
 4. **Harnesses** — provider commands, environment, arguments, Pi session directory, head names/timeouts, and Claude schema mode.
 5. **Workspace** — managed root, provisioning limits, Git timeouts, shell/editor launchers, and terminal buffer.
@@ -71,7 +71,7 @@ The config store:
 8. flushes and fsyncs the file, atomically renames it, then fsyncs the directory where supported;
 9. cleans temporary files after success or failure.
 
-A successful command mirrors role-aware harness, model, and thinking defaults into state, applies runtime-safe settings, and logs changed setting IDs only. Provider environment values never enter the log. Theme, keybindings, animation, role defaults, and experiments apply live. Provider process arguments/environment and workspace/launcher construction are saved but listed as restart-required.
+A successful command mirrors role-aware harness, model, and thinking defaults into state, applies runtime-safe settings, and logs changed setting IDs only. Provider environment values never enter the log. Theme, dashboard density, keybindings, animation, role defaults, and experiments apply live. Provider process arguments/environment and workspace/launcher construction are saved but listed as restart-required.
 
 Role serialization preserves old readers:
 

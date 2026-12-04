@@ -34,6 +34,8 @@ schema_version = 3
 # rose-pine, tokyonight, gruvbox, catppuccin, kanagawa
 # You can also run /theme <name>, or preview and save it from /config.
 colorscheme = "meringue"
+# Chat/activity and agent tree spacing: compact | cozy (default) | comfortable.
+# density = "cozy"
 # animations = true
 
 [tui.keybindings]
