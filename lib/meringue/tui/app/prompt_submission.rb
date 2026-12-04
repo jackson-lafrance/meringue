@@ -234,7 +234,15 @@ module Meringue
         if result.fetch("status", nil) == "accepted"
           outcome = result.dig("result", "onboarding_outcome") || @settings_setup_outcome
           setup_was_active = @settings_active && setup_mode?
+          previous_density = config.ui_density
           @config = config.reload_file
+          if @config.ui_density != previous_density
+            # These positions refer to terminal rows whose indices just changed.
+            clear_logs_selection
+            @scroll_offsets["logs"] = 0
+            @scroll_offsets["agent_tree"] = 0
+            @revealed_agent_tree_item_id = nil
+          end
           workspace_controller.reload_editor_config(@config) if workspace_controller&.respond_to?(:reload_editor_config)
           @keybindings = Keybindings.from_config(@config.section("tui", "keybindings"))
           close_settings(discard: outcome == "skipped") if @settings_active

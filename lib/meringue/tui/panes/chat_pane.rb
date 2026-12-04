@@ -32,7 +32,8 @@ module Meringue
         end
 
         def log_lines(state, width: nil)
-          cache_key = log_lines_cache_key(state, width)
+          gap = DisplayDensity.spacing(state).fetch(:chat)
+          cache_key = log_lines_cache_key(state, width, gap)
           return @log_lines_cache.fetch(:lines) if @log_lines_cache&.fetch(:key, nil) == cache_key
 
           entries = log_entries(state)
@@ -43,7 +44,8 @@ module Meringue
             append_log_body_paragraphs(lines, paragraph_ranges, empty_logs_lines(state, width: width))
           else
             selected_agent_id = AgentTreeNavigation.selected_agent_id(state)
-            entries.each do |entry|
+            entries.each_with_index do |entry, index|
+              gap.times { lines << [] } if index.positive?
               fragment = cached_log_entry_fragment(entry, width: width, selected_agent_id: selected_agent_id)
               append_log_fragment(lines, paragraph_ranges, worker_click_targets, fragment)
             end

@@ -87,6 +87,23 @@ AgentTree rows also show which harness backs each session: `π` Pi, `✳` Claude
 
 Themes are stored under `[tui] colorscheme`.
 
+## Changing dashboard density
+
+Set **Appearance → Density** in `/config` to change spacing without restarting, or set it in TOML:
+
+```toml
+[tui]
+density = "cozy"
+```
+
+| Preset | Between chat/activity messages | Between tree groups | Between sibling issue subtrees | Between sibling heads or workers |
+| --- | ---: | ---: | ---: | ---: |
+| `compact` | 0 | 1 | 0 | 0 |
+| `cozy` (default) | 1 | 2 | 1 | 0 |
+| `comfortable` | 2 | 2 | 2 | 1 |
+
+Counts are terminal rows. Tree groups are the Heads section and each project. Wrapped lines stay together, and density does not change the composer or focused session transcript. An unrecognized file value falls back to `cozy`.
+
 ## Turning off animation
 
 ```toml

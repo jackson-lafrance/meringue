@@ -57,11 +57,10 @@ class TuiLayoutDisplayWidthTest < Minitest::Test
       (LONG_WIDE_TITLE.chars + LONG_WIDE_MESSAGE.chars).uniq.each do |char|
         assert_includes plain, char, "width #{width} lost #{char.inspect}"
       end
-      # Column 1 of a dashboard row is the agent tree and column 3 the logs; each
-      # wrapped text must read back whole and in order down its own pane.
-      columns = rows.map { |row| row.split("│") }.select { |parts| parts.length >= 4 }
-      assert_includes columns.map { |parts| parts[1] }.join.delete(" "), LONG_WIDE_TITLE, "width #{width}"
-      assert_includes columns.map { |parts| parts[3] }.join.delete(" ").delete("▌"), LONG_WIDE_MESSAGE, "width #{width}"
+      # Split at the pane borders, not at the branch guides inside the tree.
+      columns = rows.filter_map { |row| row.split("│ │", 2) if row.include?("│ │") }
+      assert_includes columns.map(&:first).join.delete(" │"), LONG_WIDE_TITLE, "width #{width}"
+      assert_includes columns.map(&:last).join.delete(" │▌"), LONG_WIDE_MESSAGE, "width #{width}"
     end
   end
 

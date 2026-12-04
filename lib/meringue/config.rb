@@ -7,6 +7,8 @@ require "time"
 module Meringue
   class Config
     DEFAULT_PATH = File.expand_path(ENV.fetch("MERINGUE_CONFIG", "~/.meringue/config.toml"))
+    DEFAULT_UI_DENSITY = "cozy"
+    UI_DENSITIES = %w[compact cozy comfortable].freeze
     DEFAULT_CONFLICT_PREDECESSOR_FAILURE = "cancel"
     CONFLICT_PREDECESSOR_FAILURES = %w[cancel run].freeze
     # First-run setup marker. It lives in the config file rather than in
@@ -260,6 +262,11 @@ module Meringue
 
     def setting_source(id, env: ENV)
       Schema.fetch(id).source(self, env: env)
+    end
+
+    def ui_density
+      density = setting("appearance.density").to_s.strip.downcase
+      UI_DENSITIES.include?(density) ? density : DEFAULT_UI_DENSITY
     end
 
     def experiment_enabled?(id, legacy: nil)

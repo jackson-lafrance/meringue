@@ -446,6 +446,9 @@ module Meringue
 
       def add_appearance(settings)
         settings << definition("appearance.theme", %w[tui colorscheme], "Appearance", "enum", "meringue", options: ->(_config) { defined?(Meringue::TUI::Style) ? Meringue::TUI::Style.colorschemes : %w[meringue rose-pine tokyonight gruvbox catppuccin kanagawa] }, editor: "selector", apply_mode: "live", label: "Theme", description: "Dashboard colorscheme. Highlighting previews the theme; only Save persists it.")
+        settings << definition("appearance.density", %w[tui density], "Appearance", "enum", Config::DEFAULT_UI_DENSITY,
+          options: Config::UI_DENSITIES, editor: "selector", apply_mode: "live", label: "Density",
+          description: "Spacing in the activity log and agent tree: compact, cozy, or comfortable.")
         settings << definition("appearance.animations", %w[tui animations], "Appearance", "boolean", true, editor: "checkbox", apply_mode: "live", label: "Animations", description: "Use motion where the terminal can render it safely.", override_env: %w[MERINGUE_NO_ANIMATION], env_overrides: true, env_value: ->(_key, _value, _env) { false })
       end
 

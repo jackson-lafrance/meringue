@@ -65,47 +65,11 @@ module Meringue
         end
 
         def lines(state, width: nil)
-          @github_support_enabled = Settings.github_enabled?(state)
-          begin_quiet_window(state)
-          key = presentation_cache_key(state, width)
-          return @lines_cache.fetch(:value) if @lines_cache&.fetch(:key, nil) == key
-
-          projects = records(state, "projects")
-          issues = records(state, "issues")
-          agents = records(state, "agents")
-          selected_agent_id = AgentTreeNavigation.highlighted_ids_for(state)
-          goals = records(state, "goals")
-          agents_by_issue = worker_agents_by_issue(agents)
-
-          output = []
-          append_heads(output, agents, selected_agent_id, width)
-          append_projects(output, projects, issues, agents_by_issue, selected_agent_id, width, goals)
-          # "No AgentTree data yet." reported the absence without resolving it.
-          # The tree fills in from the chat, so that is what it should say.
-          output = FirstRun.agent_tree_lines if output.empty?
-          @lines_cache = { key: key, value: output }
-          output
+          presentation(state, width).fetch(:lines)
         end
 
         def line_item_ids(state, width: nil)
-          @github_support_enabled = Settings.github_enabled?(state)
-          begin_quiet_window(state)
-          key = presentation_cache_key(state, width)
-          return @item_ids_cache.fetch(:value) if @item_ids_cache&.fetch(:key, nil) == key
-
-          projects = records(state, "projects")
-          issues = records(state, "issues")
-          agents = records(state, "agents")
-          selected_agent_id = AgentTreeNavigation.highlighted_ids_for(state)
-          goals = records(state, "goals")
-          agents_by_issue = worker_agents_by_issue(agents)
-
-          output = []
-          append_head_worker_ids(output, agents, selected_agent_id, width)
-          append_project_worker_ids(output, projects, issues, agents_by_issue, selected_agent_id, width, goals)
-          output = [nil] if output.empty?
-          @item_ids_cache = { key: key, value: output }
-          output
+          presentation(state, width).fetch(:item_ids)
         end
 
         # Compatibility for callers from before issue/head rows became clickable.
@@ -114,6 +78,31 @@ module Meringue
         end
 
         private
+
+        # Each terminal row owns its hit target, including wrapped continuations.
+        # Headers and spacing rows have no target, even where a branch guide continues.
+        def presentation(state, width)
+          @github_support_enabled = Settings.github_enabled?(state)
+          begin_quiet_window(state)
+          spacing = DisplayDensity.spacing(state)
+          key = presentation_cache_key(state, width, spacing)
+          return @presentation_cache if @presentation_cache&.fetch(:key, nil) == key
+
+          projects = records(state, "projects")
+          issues = records(state, "issues")
+          agents = records(state, "agents")
+          selected_agent_id = AgentTreeNavigation.highlighted_ids_for(state)
+          goals = records(state, "goals")
+          agents_by_issue = worker_agents_by_issue(agents)
+
+          rows = []
+          append_heads(rows, agents, selected_agent_id, width, spacing)
+          append_projects(rows, projects, issues, agents_by_issue, selected_agent_id, width, goals, spacing)
+          # The tree fills in from the chat, so the empty state offers a next step.
+          append_rows(rows, FirstRun.agent_tree_lines) if rows.empty?
+          lines, item_ids = rows.transpose
+          @presentation_cache = { key: key, lines: lines, item_ids: item_ids }
+        end
 
         def records(state, key)
           entries = state.fetch(key, []) || []
@@ -132,9 +121,10 @@ module Meringue
         # too, making changed presentation state compare equal to stale rows. JSON
         # serialization snapshots the compact projection in native code without
         # recursively allocating a second Ruby object graph on every frame.
-        def presentation_cache_key(state, width)
+        def presentation_cache_key(state, width, spacing)
           JSON.generate([
             width,
+            spacing,
             Style.current_colorscheme,
             Settings.github_enabled?(state),
             AgentTreeNavigation.highlighted_ids_for(state),
@@ -189,129 +179,66 @@ module Meringue
           end
         end
 
-        def append_heads(output, agents, selected_agent_id, width)
+        def append_heads(output, agents, selected_agent_id, width, spacing)
           heads = agents.select { |agent| agent["type"] == "head" }.sort_by { |agent| sort_key(agent["id"]) }
           return if heads.empty?
 
-          output << section_line("heads")
+          append_rows(output, [[["HEADS", Style::DIM]]])
           heads.each_with_index do |head, index|
-            output.concat(item_lines(
-              prefix: index == heads.length - 1 ? "└─" : "├─",
+            last = index == heads.length - 1
+            lines = item_lines(
+              prefix: last ? "└─" : "├─",
               record: head,
               id: head.fetch("id"),
               title: record_title(head),
               suffix: head_suffix(head),
               selected: AgentTreeNavigation.selected_agent?(head, selected_agent_id),
               width: width
-            ))
+            )
+            append_rows(output, lines, head.fetch("id"))
+            append_gap(output, spacing.fetch(:tree_agent), guide: "│") unless last
           end
-          output << spacer_line
         end
 
-        def append_head_worker_ids(output, agents, selected_agent_id, width)
-          heads = agents.select { |agent| agent["type"] == "head" }.sort_by { |agent| sort_key(agent["id"]) }
-          return if heads.empty?
-
-          output << nil
-          heads.each_with_index do |head, index|
-            output.concat(Array.new(item_line_count(
-              prefix: index == heads.length - 1 ? "└─" : "├─",
-              record: head,
-              id: head.fetch("id"),
-              title: record_title(head),
-              suffix: head_suffix(head),
-              selected: AgentTreeNavigation.selected_agent?(head, selected_agent_id),
-              width: width
-            ), head.fetch("id")))
-          end
-          output << nil
-        end
-
-        def append_projects(output, projects, issues, agents_by_issue, selected_agent_id, width, goals = [])
-          sorted_projects = projects.sort_by { |project| sort_key(project["id"]) }
-          sorted_projects.each_with_index do |project, index|
-            output.concat(project_lines(project, width: width, selected: AgentTreeNavigation.selected_agent?(project, selected_agent_id)))
+        def append_projects(output, projects, issues, agents_by_issue, selected_agent_id, width, goals, spacing)
+          projects.sort_by { |project| sort_key(project["id"]) }.each do |project|
+            append_gap(output, spacing.fetch(:tree_group)) unless output.empty?
+            lines = project_lines(project, width: width, selected: AgentTreeNavigation.selected_agent?(project, selected_agent_id))
+            append_rows(output, lines, project.fetch("id"))
 
             project_issues = issues.select { |issue| issue["project_id"] == project["id"] }
             issues_by_parent = project_issues.group_by { |issue| issue["parent_issue_id"] }
-            render_issues(output, issues_by_parent, agents_by_issue, selected_agent_id: selected_agent_id, parent_id: nil, prefix: "", width: width, goals: goals)
-            output << spacer_line unless index == sorted_projects.length - 1
+            render_issues(output, issues_by_parent, agents_by_issue, selected_agent_id: selected_agent_id, parent_id: nil, prefix: "", width: width, goals: goals, spacing: spacing)
           end
         end
 
-        def render_issues(output, issues_by_parent, agents_by_issue, selected_agent_id:, parent_id:, prefix:, width:, goals: [])
+        def render_issues(output, issues_by_parent, agents_by_issue, selected_agent_id:, parent_id:, prefix:, width:, goals:, spacing:)
           child_issues = issues_by_parent.fetch(parent_id, []).sort_by { |issue| sort_key(issue["id"]) }
 
           child_issues.each_with_index do |issue, issue_index|
+            issue_id = issue.fetch("id")
             issue_last = issue_index == child_issues.length - 1
             connector = issue_last ? "└─" : "├─"
             next_prefix = "#{prefix}#{issue_last ? "  " : "│ "}"
-            workers = agents_by_issue.fetch(issue["id"], [])
+            workers = agents_by_issue.fetch(issue_id, [])
+            goal = goal_for(issue, goals)
 
-            output.concat(item_lines(**issue_row_arguments(
-              issue,
-              workers,
-              goals,
+            lines = item_lines(
               prefix: "#{prefix}#{connector}",
+              record: issue,
+              id: short_id(issue_id),
+              title: issue.fetch("title", "Untitled issue"),
+              suffix: issue_suffix(issue, workers, goal),
               selected: AgentTreeNavigation.selected_agent?(issue, selected_agent_id),
               width: width
-            )))
+            )
+            append_rows(output, lines, issue_id)
 
             workers.sort_by { |worker| sort_key(worker["id"]) }.each_with_index do |worker, worker_index|
-              worker_last = worker_index == workers.length - 1 && issues_by_parent.fetch(issue["id"], []).empty?
-              output.concat(item_lines(
-                prefix: "#{next_prefix}#{worker_last ? "└─" : "├─"}",
-                record: worker,
-                id: short_id(worker["id"]),
-                title: record_title(worker),
-                suffix: worker_suffix(worker, issue),
-                selected: AgentTreeNavigation.selected_agent?(worker, selected_agent_id),
-                width: width
-              ))
-            end
-
-            render_issues(output, issues_by_parent, agents_by_issue, selected_agent_id: selected_agent_id, parent_id: issue["id"], prefix: next_prefix, width: width, goals: goals)
-          end
-        end
-
-        def append_project_worker_ids(output, projects, issues, agents_by_issue, selected_agent_id, width, goals = [])
-          sorted_projects = projects.sort_by { |project| sort_key(project["id"]) }
-          sorted_projects.each_with_index do |project, index|
-            # Project rows are clickable, so they carry their own id for hit-testing.
-            # The same selected flag is passed here and in #lines so wrapped row
-            # counts stay aligned with the rendered rows.
-            project_line_count = project_lines(project, width: width, selected: AgentTreeNavigation.selected_agent?(project, selected_agent_id)).length
-            output.concat(Array.new(project_line_count, project.fetch("id")))
-
-            project_issues = issues.select { |issue| issue["project_id"] == project["id"] }
-            issues_by_parent = project_issues.group_by { |issue| issue["parent_issue_id"] }
-            append_issue_worker_ids(output, issues_by_parent, agents_by_issue, selected_agent_id: selected_agent_id, parent_id: nil, prefix: "", width: width, goals: goals)
-            output << nil unless index == sorted_projects.length - 1
-          end
-        end
-
-        def append_issue_worker_ids(output, issues_by_parent, agents_by_issue, selected_agent_id:, parent_id:, prefix:, width:, goals: [])
-          child_issues = issues_by_parent.fetch(parent_id, []).sort_by { |issue| sort_key(issue["id"]) }
-
-          child_issues.each_with_index do |issue, issue_index|
-            issue_last = issue_index == child_issues.length - 1
-            connector = issue_last ? "└─" : "├─"
-            next_prefix = "#{prefix}#{issue_last ? "  " : "│ "}"
-            workers = agents_by_issue.fetch(issue["id"], [])
-
-            output.concat(Array.new(item_line_count(**issue_row_arguments(
-              issue,
-              workers,
-              goals,
-              prefix: "#{prefix}#{connector}",
-              selected: AgentTreeNavigation.selected_agent?(issue, selected_agent_id),
-              width: width
-            )), issue.fetch("id")))
-
-            workers.sort_by { |worker| sort_key(worker["id"]) }.each_with_index do |worker, worker_index|
-              worker_last = worker_index == workers.length - 1 && issues_by_parent.fetch(issue["id"], []).empty?
-              line_count = item_line_count(
-                prefix: "#{next_prefix}#{worker_last ? "└─" : "├─"}",
+              last_worker = worker_index == workers.length - 1
+              connector = last_worker && issues_by_parent.fetch(issue_id, []).empty? ? "└─" : "├─"
+              lines = item_lines(
+                prefix: "#{next_prefix}#{connector}",
                 record: worker,
                 id: short_id(worker["id"]),
                 title: record_title(worker),
@@ -319,41 +246,24 @@ module Meringue
                 selected: AgentTreeNavigation.selected_agent?(worker, selected_agent_id),
                 width: width
               )
-              output.concat(Array.new(line_count, worker.fetch("id")))
+              append_rows(output, lines, worker.fetch("id"))
+              append_gap(output, spacing.fetch(:tree_agent), guide: "#{next_prefix}│") unless last_worker
             end
 
-            # The goals must be carried into nested issues too: a goal chip changes how a row
-            # wraps, so dropping it here would desynchronise the hit-test map from the render.
-            append_issue_worker_ids(output, issues_by_parent, agents_by_issue, selected_agent_id: selected_agent_id, parent_id: issue["id"], prefix: next_prefix, width: width, goals: goals)
+            render_issues(output, issues_by_parent, agents_by_issue, selected_agent_id: selected_agent_id, parent_id: issue_id, prefix: next_prefix, width: width, goals: goals, spacing: spacing)
+            append_gap(output, spacing.fetch(:tree_issue), guide: "#{prefix}│") unless issue_last
           end
         end
 
-        # The render path and the id-listing path build issue rows from exactly the same
-        # arguments, so a goal row can never wrap to a different number of lines than the
-        # clickable-row map expects.
-        def issue_row_arguments(issue, workers, goals, prefix:, selected:, width:)
-          goal = goal_for(issue, goals)
-          {
-            prefix: prefix,
-            record: issue,
-            id: short_id(issue["id"]),
-            title: issue.fetch("title", "Untitled issue"),
-            suffix: issue_suffix(issue, workers, goal),
-            selected: selected,
-            width: width
-          }
+        def append_rows(output, lines, id = nil)
+          lines.each { |line| output << [line, id] }
         end
 
-        def item_line_count(prefix:, record:, id:, title:, suffix: "", selected: false, width: nil)
-          item_lines(prefix: prefix, record: record, id: id, title: title, suffix: suffix, selected: selected, width: width).length
-        end
+        def append_gap(output, count, guide: nil)
+          return if count.zero?
 
-        def section_line(title)
-          [[title.upcase, Style::DIM]]
-        end
-
-        def spacer_line
-          [["", Style::DIM]]
+          line = guide ? [["  #{guide}", Style::DIM]] : []
+          count.times { output << [line, nil] }
         end
 
         # A selected project keeps the exact leader width of an unselected one, so
